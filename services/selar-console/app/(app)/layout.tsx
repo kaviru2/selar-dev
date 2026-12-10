@@ -21,6 +21,11 @@ export default async function AppLayout({
     redirect("/api/auth/session-expired");
   }
   const user = session.status === "authenticated" ? session.user : null;
+  // Design workshop participants never see SELAR itself. The API only sets
+  // workshop_restricted while WORKSHOP_ENABLED=true (docs/WORKSHOP.md).
+  if (user?.workshop_restricted) {
+    redirect("/workshop");
+  }
 
   return (
     <SelarProvider initialUser={user}>

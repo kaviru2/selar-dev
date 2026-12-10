@@ -62,7 +62,7 @@ Your own computer, storage and any hosted database/server services have resource
 - [User guide](docs/user-guide.md) — supported inputs, reading workflow and troubleshooting.
 - [Local quickstart](docs/local-quickstart.md) — tested native setup and explicit verification limits.
 - [Deployment](docs/DEPLOYMENT.md) — hosted infrastructure and production configuration.
-- [Quizzes](docs/QUIZZES.md), [analytics](docs/ANALYTICS.md), [reminders](docs/REMINDERS.md) — feature and operator details.
+- [Quizzes](docs/QUIZZES.md), [analytics](docs/ANALYTICS.md), [reminders](docs/REMINDERS.md), [design workshop](docs/WORKSHOP.md) — feature and operator details.
 - [Research protocol](dev_artifacts/ISSUE_5_RESEARCH_PROTOCOL.md) — hypotheses and evaluation design, not results.
 
 ## License

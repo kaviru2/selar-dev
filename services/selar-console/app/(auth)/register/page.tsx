@@ -1,20 +1,35 @@
 // page.tsx — Register page.
 // Submits to /api/auth/register, which proxies to the Go API, signs the
-// new user in, and redirects to /library.
+// new user in, and redirects to /library (or back to /workshop when the
+// student came from the design workshop join link).
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { AuthError, AuthField, AuthShell } from "@/components/auth/AuthShell";
 import { getRecaptchaToken, RecaptchaNotice, RecaptchaScript } from "@/components/auth/Recaptcha";
 import { CONSENT_WORDING } from "@/lib/consent";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { DEFAULT_SIGNED_IN_PATH, workshopRegisterDestination } from "@/lib/safe-redirect";
 
 export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Only the design workshop join link changes where registration lands;
+  // every other from= is ignored so the main study's sign-up is unchanged.
+  const from = workshopRegisterDestination(searchParams?.get("from") ?? null);
+  const hasFrom = from !== DEFAULT_SIGNED_IN_PATH;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,7 +70,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/library");
+      router.push(from);
       router.refresh();
     } catch {
       setError("We couldn't reach SELAR just now. Check your connection and try again.");
@@ -80,7 +95,7 @@ export default function RegisterPage() {
       }}
     >
       <AuthError message={error} />
-      <GoogleSignInButton />
+      <GoogleSignInButton {...(hasFrom ? { from } : {})} />
       <form onSubmit={handleSubmit} className="auth-form">
         <AuthField
           id="email"
@@ -130,7 +145,7 @@ export default function RegisterPage() {
       <RecaptchaScript />
       <RecaptchaNotice />
       <p className="auth-switch">
-        Already have an account? <Link href="/login">Sign in</Link>
+        Already have an account? <Link href={hasFrom ? `/login?from=${encodeURIComponent(from)}` : "/login"}>Sign in</Link>
       </p>
     </AuthShell>
   );

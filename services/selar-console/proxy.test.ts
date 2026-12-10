@@ -81,4 +81,14 @@ describe("proxy auth redirects", () => {
       expect(location(proxy(req("/library", "tok")))).toBeNull();
     });
   });
+
+  describe("design workshop join link", () => {
+    it("is public so students can open it before registering", () => {
+      expect(location(proxy(req("/workshop/join?g=G1")))).toBeNull();
+    });
+    it("keeps the rest of /workshop behind sign-in", () => {
+      expect(location(proxy(req("/workshop")))).toBe("/login?from=%2Fworkshop");
+      expect(location(proxy(req("/workshop/joinx")))).toBe("/login?from=%2Fworkshop%2Fjoinx");
+    });
+  });
 });
