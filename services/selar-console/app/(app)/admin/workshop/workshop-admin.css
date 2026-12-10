@@ -18,7 +18,8 @@
 .wsa-board li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
   border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--bg-raised); }
 .wsa-votes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.wsa-votes b { font-variant-numeric: tabular-nums; }
+.wsa-votes b { font-variant-numeric: tabular-nums; line-height: 1; }
+.wsa-votes-label { font-size: 11px; color: var(--ink-3); line-height: 1; margin-bottom: 2px; }
 .wsa-req p { margin: 0 0 4px; font-size: 15px; }
 .wsa-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: var(--r-sm); background: var(--bg-2); }
 .wsa-tag--transience { background: var(--tint-sky); color: var(--text-sky); }
@@ -38,3 +39,13 @@
 .wsa-response dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .wsa-table-hint { font-size: 13px; margin: 0 0 6px; }
+
+/* Participant table: pin the Code column and show a right-edge fade as a scroll cue. */
+.wsa-scroll { position: relative; }
+.adm-table .wsa-sticky { position: sticky; left: 0; z-index: 1; background: var(--bg-raised); box-shadow: inset -2px 0 0 var(--rule-2); }
+.adm-table th.wsa-sticky { z-index: 2; background: var(--bg-2); }
+.adm-table tbody tr:hover .wsa-sticky { background: var(--bg-2); }
+.wsa-scroll { background:
+    linear-gradient(to left, var(--bg-raised) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, rgb(0 0 0 / 0.12), transparent) right center / 14px 100% no-repeat scroll,
+    var(--bg-raised); }

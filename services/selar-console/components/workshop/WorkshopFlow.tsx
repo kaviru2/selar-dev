@@ -20,6 +20,7 @@ import {
   type WorkshopStateResponse,
 } from "@/lib/workshop";
 import { WorkshopFigure } from "./WorkshopFigure";
+import { useWorkshopCode } from "./WorkshopCode";
 
 type Data = Record<string, unknown>;
 
@@ -42,6 +43,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 export function WorkshopFlow({ group }: { group: string }) {
   const [resp, setResp] = useState<WorkshopStateResponse | null>(null);
   const [loadError, setLoadError] = useState("");
+  const { setCode } = useWorkshopCode();
 
   // State is only set after the request settles (never synchronously).
   const load = useCallback(
@@ -50,10 +52,11 @@ export function WorkshopFlow({ group }: { group: string }) {
         (r) => {
           setLoadError("");
           setResp(r);
+          setCode(r.state && !r.state.withdrawn ? r.state.code : "");
         },
         (e: Error) => setLoadError(e.message),
       ),
-    [],
+    [setCode],
   );
 
   useEffect(() => {
@@ -156,8 +159,17 @@ export function ConsentForm({ info, group, onJoined }: { info: WorkshopInfo; gro
         <option value="">Choose…</option>
         {["1", "2", "3", "4", "Other"].map((y) => <option key={y} value={y}>{y === "Other" ? "Other" : `Year ${y}`}</option>)}
       </select>
-      <label className="ws-q" htmlFor="ws-group">Group <small>From your join link, e.g. G1.</small></label>
-      <input id="ws-group" className="ws-input" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} autoComplete="off" />
+      {group ? (
+        <>
+          <div className="ws-q" id="ws-group-label">Group</div>
+          <div className="ws-readonly" id="ws-group" role="group" aria-labelledby="ws-group-label" data-testid="ws-group-fixed">{group}</div>
+        </>
+      ) : (
+        <>
+          <label className="ws-q" htmlFor="ws-group">Group <small>Your facilitator will tell you, e.g. G1.</small></label>
+          <input id="ws-group" className="ws-input" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} autoComplete="off" />
+        </>
+      )}
 
       <details className="ws-details">
         <summary>Contact details for the follow-up (optional)</summary>
@@ -189,7 +201,7 @@ function Waiting({ state, reload }: { state: WorkshopState; reload: () => void }
       <div className="ws-code">{state.code}</div>
       <p className="ws-muted">Please don&apos;t look anything up about today&apos;s activities before then. Just carry on as normal.</p>
       {opens && <p className="ws-muted">This page unlocks on {opens}, or when your facilitator opens it.</p>}
-      <button className="ui-btn ui-btn--ghost" onClick={reload}>Check again</button>
+      <button type="button" className="ui-btn ws-btn-secondary" onClick={reload}>Check again</button>
     </div>
   );
 }
@@ -236,7 +248,7 @@ export function StepView({ state, info, reload }: { state: WorkshopState; info: 
   const body = (() => {
     switch (state.step_id) {
       case "about": return <About p={p} register={register} />;
-      case "draw": return <Draw p={p} register={register} />;
+      case "draw": return <Draw p={p} register={register} code={state.code} />;
       case "read": return <Read p={p} register={register} onTimeUp={() => formRef.current?.requestSubmit()} />;
       case "quiz1": return <Quiz p={p} register={register} withConfidence={false} />;
       case "reflect1": return <Reflect p={p} register={register} />;
@@ -322,7 +334,7 @@ export function PercentSlider({ id, label, value, onChange, low = "0% (nothing)"
         onInput={(e) => onChange(Number((e.target as HTMLInputElement).value))}
       />
       <div className="ws-anchors"><span>{low}</span><span>{high}</span></div>
-      <div className="ws-rangeval">{value === null ? <span className="ws-muted">Not answered yet: tap or drag the bar</span> : `${value}%`}</div>
+      <div className="ws-rangeval">{value === null ? <span className="ws-slider-hint" data-testid="ws-slider-hint">Not answered yet: tap or drag along the bar</span> : `${value}%`}</div>
     </div>
   );
 }
@@ -403,7 +415,7 @@ function usePhotoState(initial: boolean) {
   return [photo, onState] as const;
 }
 
-function Draw({ p, register }: StepProps) {
+function Draw({ p, register, code }: StepProps & { code: string }) {
   const [features, setFeatures] = useState("");
   const [first, setFirst] = useState("");
   const [photo, onPhoto] = usePhotoState(Boolean(p.has_photo));
@@ -416,7 +428,7 @@ function Draw({ p, register }: StepProps) {
     <>
       <p className="ws-task">{String(p.task || "")}</p>
       <p><b>Use the paper and pens on the table.</b> You have about 15 minutes. Boxes, arrows and stick figures are perfect. If you change your mind, <b>cross it out</b> instead of starting again. We&apos;re interested in that too!</p>
-      <p className="ws-muted">Write your code in the corner of the page. When you&apos;re done, come back here.</p>
+      <p><b>Write your code</b>{code ? <> (<b className="ws-inline-code">{code}</b>, also shown at the top of the screen)</> : null} in the corner of the page before you start. When you&apos;re done, come back here.</p>
       <Photo kind="drawing" label="Photo of your drawing" onState={onPhoto} />
       <label className="ws-q" htmlFor="ws-feat">List the features of your study helper <small>One per line.</small></label>
       <textarea id="ws-feat" className="ws-input" value={features} onChange={(e) => setFeatures(e.target.value)} />

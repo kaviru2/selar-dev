@@ -161,11 +161,11 @@ function Participants({ overview, refresh }: { overview: WorkshopOverview; refre
     <section aria-labelledby="wsa-p-h">
       <h2 id="wsa-p-h" className="wsa-h">Participants</h2>
       <p className="adm-muted">Day 7 opens {overview.gap_days} day{overview.gap_days === 1 ? "" : "s"} after Day 1 (WORKSHOP_GAP_DAYS), or when you unlock it. Scores use confirmed marks where given, otherwise the keyword suggestion.</p>
-      <form className="wsa-unlock" onSubmit={(e) => { e.preventDefault(); if (unlockCode) void unlock({ code: unlockCode }, unlockCode.toUpperCase()); }}>
+      <form className="wsa-unlock" onSubmit={(e) => { e.preventDefault(); if (unlockCode.trim()) void unlock({ code: unlockCode.trim() }, unlockCode.trim().toUpperCase()); }}>
         <label>Unlock Day 7 for a participant
           <input value={unlockCode} onChange={(e) => setUnlockCode(e.target.value)} placeholder="P03" aria-label="Participant code" />
         </label>
-        <button className="ui-btn ui-btn--sm" type="submit">Unlock</button>
+        <button className="ui-btn ui-btn--sm" type="submit" disabled={!unlockCode.trim()}>Unlock</button>
         <label>… or a whole group
           <select value={unlockGroup} onChange={(e) => setUnlockGroup(e.target.value)} aria-label="Group">
             <option value="">Choose group</option>
@@ -176,12 +176,12 @@ function Participants({ overview, refresh }: { overview: WorkshopOverview; refre
         {msg && <span className="adm-muted" role="status">{msg}</span>}
       </form>
       {overview.rows.length === 0 ? <p className="adm-muted">Nobody has joined yet.</p> : (<>
-        <p className="adm-muted wsa-table-hint">Scroll the table sideways for every column.</p>
-        <div className="adm-table-wrap">
+        <p className="adm-muted wsa-table-hint">18 columns: scroll the table sideways. The Code column stays pinned on the left. →</p>
+        <div className="adm-table-wrap wsa-scroll">
           <table className="adm-table" data-testid="wsa-participants">
             <thead>
               <tr>
-                <th>Code</th><th>Group</th><th>Arm</th><th>Current step</th><th>Day 1 done</th><th>Day 7 done</th><th className="num">Gap (days)</th>
+                <th className="wsa-sticky">Code</th><th>Group</th><th>Arm</th><th>Current step</th><th>Day 1 done</th><th>Day 7 done</th><th className="num">Gap (days)</th>
                 <th className="num">Day 1</th><th className="num">Day 7</th><th className="num">D7 asked on D1</th><th className="num">D7 not asked</th>
                 <th className="num">D7 paragraph</th><th className="num">D7 points</th><th className="num">Prediction</th><th className="num">Diff</th>
                 <th className="num">To confirm</th><th>Audio</th><th>Day 7 mode</th>
@@ -190,7 +190,7 @@ function Participants({ overview, refresh }: { overview: WorkshopOverview; refre
             <tbody>
               {overview.rows.map((r) => (
                 <tr key={r.code} className={r.withdrawn ? "wsa-withdrawn" : ""}>
-                  <td><Link href={`/admin/workshop/${r.code}`}>{r.code}</Link></td>
+                  <td className="wsa-sticky"><Link href={`/admin/workshop/${r.code}`}>{r.code}</Link></td>
                   <td>{r.group || "–"}</td>
                   <td>v{r.reading_version} · {r.day1_set}</td>
                   <td>{r.current}</td>
@@ -344,13 +344,14 @@ export function Board() {
       </form>
       {error && <p className="adm-error" role="alert">{error}</p>}
       {items === null ? <p className="adm-muted">Loading…</p> : items.length === 0 ? <p className="adm-muted">No requirements yet.</p> : (
-        <ol className="wsa-board">
+        <ol className="wsa-board" aria-label="Requirements, most votes first">
           {items.map((r) => (
             <li key={r.id}>
               <div className="wsa-votes">
-                <button className="ui-btn ui-btn--sm ui-btn--ghost" aria-label={`Vote up: ${r.text}`} onClick={() => void act(`/api/admin/workshop/requirements/${r.id}/vote`, "POST", { delta: 1 })}>▲</button>
-                <b>{r.votes}</b>
-                <button className="ui-btn ui-btn--sm ui-btn--ghost" aria-label={`Vote down: ${r.text}`} onClick={() => void act(`/api/admin/workshop/requirements/${r.id}/vote`, "POST", { delta: -1 })}>▼</button>
+                <button className="ui-btn ui-btn--sm ui-btn--ghost" title="Add a vote" aria-label={`Add a vote: ${r.text}`} onClick={() => void act(`/api/admin/workshop/requirements/${r.id}/vote`, "POST", { delta: 1 })}>▲</button>
+                <b data-testid="wsa-votes">{r.votes}</b>
+                <small className="wsa-votes-label">vote{r.votes === 1 || r.votes === -1 ? "" : "s"}</small>
+                <button className="ui-btn ui-btn--sm ui-btn--ghost" title="Remove a vote" aria-label={`Remove a vote: ${r.text}`} onClick={() => void act(`/api/admin/workshop/requirements/${r.id}/vote`, "POST", { delta: -1 })}>▼</button>
               </div>
               <div className="wsa-req">
                 <p>{r.text}</p>

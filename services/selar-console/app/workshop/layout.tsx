@@ -5,6 +5,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getWorkshopInfo } from "@/lib/workshop-server";
+import { WorkshopCodePill, WorkshopCodeProvider } from "@/components/workshop/WorkshopCode";
 import "./workshop.css";
 
 export const dynamic = "force-dynamic";
@@ -19,15 +20,20 @@ export default async function WorkshopLayout({ children }: { children: React.Rea
   if (!info) notFound();
   const draft = info.content_status.toUpperCase().startsWith("DRAFT");
   return (
-    <div className="ws-shell">
-      <header className="ws-top">
-        <div className="ws-brand">
-          Design workshop
-          <small>{info.title}</small>
-        </div>
-        {draft && <span className="ws-draft" title={info.content_status}>Draft content</span>}
-      </header>
-      <main id="main" className="ws-main">{children}</main>
-    </div>
+    <WorkshopCodeProvider>
+      <div className="ws-shell">
+        <header className="ws-top">
+          <div className="ws-brand">
+            Design workshop
+            <small>{info.title}</small>
+          </div>
+          <div className="ws-top-pills">
+            <WorkshopCodePill />
+            {draft && <span className="ws-draft" title={info.content_status}>Draft content</span>}
+          </div>
+        </header>
+        <main id="main" className="ws-main">{children}</main>
+      </div>
+    </WorkshopCodeProvider>
   );
 }

@@ -54,6 +54,24 @@ describe("workshop dashboard", () => {
     for (const s of ["v1 · A", "100%", "58%", "83%", "33%", "50%", "67%", "40%", "+18", "Yes", "12 to confirm"]) expect(html).toContain(s);
     expect(html).toMatch(/<option value="in_person" selected="">/);
     expect(html).not.toContain("@");
+    // Code column is pinned while the wide table scrolls.
+    expect(html).toContain('<th class="wsa-sticky">Code</th>');
+    expect(html).toMatch(/<td class="wsa-sticky"><a href="\/admin\/workshop\/P01">/);
+  });
+
+  it("keeps the single-participant Unlock disabled until a code is typed", () => {
+    act(() => root.render(<WorkshopDashboard initial={overview} />));
+    const unlock = Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Unlock")!;
+    expect(unlock.disabled).toBe(true);
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="Participant code"]')!;
+    const set = (v: string) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, v);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    set("   ");
+    expect(unlock.disabled).toBe(true);
+    set("p03");
+    expect(unlock.disabled).toBe(false);
   });
 
   it("confirms an answer from the scoring queue", async () => {
@@ -93,5 +111,17 @@ describe("workshop dashboard", () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ text: "Ask one question three days later", theory: "schema", sources: "P01, P03" });
     expect(container.textContent).toContain("Schema");
     expect(container.textContent).toContain("from P01, P03");
+    expect(container.querySelector(".wsa-votes")!.textContent).toBe("▲0votes▼");
+  });
+
+  it("labels the vote count", async () => {
+    fetchMock.mockReturnValueOnce(json({ requirements: [
+      { id: 1, text: "A", theory: "schema", sources: "", votes: 1, created_at: "2026-12-01T00:00:00Z" },
+      { id: 2, text: "B", theory: "schema", sources: "", votes: 3, created_at: "2026-12-01T00:00:00Z" },
+    ] }));
+    act(() => root.render(<Board />));
+    await settle();
+    const labels = Array.from(container.querySelectorAll(".wsa-votes-label")).map((e) => e.textContent);
+    expect(labels).toEqual(["vote", "votes"]);
   });
 });

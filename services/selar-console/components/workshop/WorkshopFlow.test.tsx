@@ -2,6 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConsentForm, StepView, WorkshopFlow } from "./WorkshopFlow";
+import { WorkshopCodePill, WorkshopCodeProvider } from "./WorkshopCode";
 import type { WorkshopInfo, WorkshopState } from "@/lib/workshop";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -59,7 +60,10 @@ describe("workshop consent page", () => {
     expect(container.textContent).toContain("five");
     expect(container.textContent).toContain("audio ok");
     expect(container.textContent).toContain("Already in another study?");
-    expect($<HTMLInputElement>("#ws-group").value).toBe("G1");
+    // A group from ?g= is fixed text, not an editable field, and has no hint.
+    expect($("[data-testid=ws-group-fixed]").textContent).toBe("G1");
+    expect($("input#ws-group")).toBeNull();
+    expect(container.textContent).not.toContain("From your join link");
     await submit();
     expect(container.textContent).toContain("All consent boxes must be ticked");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -87,6 +91,12 @@ describe("workshop consent page", () => {
     await settle();
     expect($("[data-testid=ws-screened-out]")).not.toBeNull();
   });
+
+  it("keeps the group editable when there is no ?g= in the link", () => {
+    act(() => root.render(<ConsentForm info={info} group="" onJoined={vi.fn()} />));
+    expect($<HTMLInputElement>("input#ws-group")).not.toBeNull();
+    expect($("[data-testid=ws-group-fixed]")).toBeNull();
+  });
 });
 
 describe("workshop flow", () => {
@@ -103,6 +113,27 @@ describe("workshop flow", () => {
     await settle();
     expect($("[data-testid=ws-waiting]")).not.toBeNull();
     expect(container.textContent).toContain("P01");
+    const again = $$("button").find((b) => b.textContent === "Check again")!;
+    expect(again.className).toContain("ws-btn-secondary");
+    expect(again.className).not.toContain("ui-btn--ghost");
+  });
+
+  it("shows the participant code in the header pill on every step", async () => {
+    for (const step of ["about", "draw", "recall"]) {
+      act(() => root.unmount());
+      root = createRoot(container);
+      fetchMock.mockReturnValueOnce(json({ participant: true, info, state: { ...state(step, { task: "Draw" }), code: "P07" } }));
+      act(() => root.render(<WorkshopCodeProvider><header><WorkshopCodePill /></header><WorkshopFlow group="" /></WorkshopCodeProvider>));
+      await settle();
+      expect($("[data-testid=ws-codepill]")?.textContent).toContain("P07");
+    }
+  });
+
+  it("shows no code pill before consent", async () => {
+    fetchMock.mockReturnValueOnce(json({ participant: false, info }));
+    act(() => root.render(<WorkshopCodeProvider><WorkshopCodePill /><WorkshopFlow group="G1" /></WorkshopCodeProvider>));
+    await settle();
+    expect($("[data-testid=ws-codepill]")).toBeNull();
   });
 
   it("renders no SELAR navigation", async () => {
@@ -123,10 +154,12 @@ describe("workshop steps", () => {
     expect(container.textContent).toContain("move the slider");
     expect(fetchMock).not.toHaveBeenCalled();
     expect($("#ws-pred").getAttribute("data-touched")).toBe("false");
+    expect($("[data-testid=ws-slider-hint]").textContent).toContain("tap or drag");
 
     // Moving the slider (even to the displayed middle) counts as an answer.
     type($("#ws-pred"), "50");
     expect($("#ws-pred").getAttribute("data-touched")).toBe("true");
+    expect($("[data-testid=ws-slider-hint]")).toBeNull();
     fetchMock.mockReturnValueOnce(json({ ok: true }));
     await submit();
     await settle();
@@ -160,6 +193,7 @@ describe("workshop steps", () => {
 
   it("requires a photo or the facilitator tick on the drawing step", async () => {
     act(() => root.render(<StepView state={state("draw", { task: "Draw it", has_photo: false })} info={info} reload={vi.fn()} />));
+    expect($(".ws-inline-code").textContent).toBe("P01");
     type($("#ws-feat"), "a map");
     await submit();
     expect(container.textContent).toContain("Add a photo of your drawing");

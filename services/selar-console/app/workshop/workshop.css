@@ -7,6 +7,11 @@
   padding: 10px 16px; background: var(--bg-raised); border-bottom: 1px solid var(--rule); }
 .ws-brand { font: 600 16px/1.2 var(--font-display); color: var(--ink); }
 .ws-brand small { display: block; font: 500 12px/1.2 var(--font-sans); color: var(--ink-3); }
+.ws-top-pills { display: flex; align-items: center; gap: 8px; flex: none; }
+.ws-codepill { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: var(--selar-radius-pill, 999px);
+  border: 1.5px solid var(--accent); background: var(--tint-green); color: var(--accent); white-space: nowrap; }
+.ws-codepill small { font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.ws-codepill b { font: 700 16px/1 var(--font-mono); letter-spacing: 0.04em; }
 .ws-draft { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-sm); background: var(--tint-amber); color: var(--text-amber); white-space: nowrap; }
 .ws-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px 12px 48px; box-sizing: border-box; }
 
@@ -50,20 +55,23 @@ textarea.ws-input { min-height: 96px; resize: vertical; }
 .ws-scale label:has(input:checked) { border-color: var(--accent); background: var(--tint-green); font-weight: 600; }
 
 .ws-slider input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
-/* Untouched sliders must not look answered: no accent fill, faded thumb. */
-.ws-slider input[data-touched="false"] { accent-color: var(--ink-4); opacity: 0.6; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px; background: var(--rule); }
+/* Untouched sliders must not look answered (no fill, no thumb) but the track
+   must stay clearly visible as something to tap: a full-opacity outlined bar. */
+.ws-slider input[data-touched="false"] { -webkit-appearance: none; appearance: none; height: 32px; margin: 2px 0; background: transparent; cursor: pointer; }
+.ws-slider input[data-touched="false"]::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--bg-3); border: 2px solid var(--ink-4); box-sizing: border-box; }
+.ws-slider input[data-touched="false"]::-moz-range-track { height: 12px; border-radius: 6px; background: var(--bg-3); border: 2px solid var(--ink-4); box-sizing: border-box; }
 /* Hide the thumb entirely until first touch so nothing reads as a 50% answer. */
-.ws-slider input[data-touched="false"]::-webkit-slider-thumb { opacity: 0; }
+.ws-slider input[data-touched="false"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; opacity: 0; }
 .ws-slider input[data-touched="false"]::-moz-range-thumb { opacity: 0; }
 .ws-slider input[data-touched="false"]::-moz-range-progress { background: transparent; }
-.ws-rangeval .ws-muted { font-weight: 400; font-size: 14px; }
+.ws-slider-hint { display: inline-block; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-sm); background: var(--tint-amber); color: var(--text-amber); }
 .ws-anchors { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-3); }
 .ws-rangeval { text-align: center; font-weight: 600; margin-top: 4px; }
 
 .ws-qitem { padding: 4px 0 14px; border-bottom: 1px solid var(--rule); }
 .ws-qitem:last-of-type { border-bottom: 0; }
 
-.ws-timer { position: sticky; top: 56px; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+.ws-timer { position: sticky; top: var(--ws-top-h, 56px); z-index: 1; display: flex; align-items: center; justify-content: space-between;
   padding: 10px 14px; margin: 0 0 12px; border-radius: var(--r-md); background: var(--tint-sky); color: var(--text-sky); font-weight: 600; }
 .ws-timer b { font: 700 22px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .ws-timer--low { background: var(--tint-amber); color: var(--text-amber); }
@@ -81,6 +89,9 @@ textarea.ws-input { min-height: 96px; resize: vertical; }
 .ws-photo input[type="file"] { display: block; width: 100%; max-width: 100%; font-size: 14px; margin-bottom: 4px; color: var(--ink-2); }
 .ws-photo input[type="file"]::file-selector-button { font: inherit; font-weight: 600; margin-right: 10px; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--accent); background: transparent; color: var(--ink); cursor: pointer; }
 .ws-photo-prev { display: block; max-width: 100%; height: auto; max-height: 360px; margin: 8px 0; border-radius: var(--r-md); border: 1px solid var(--rule); }
+.ws-inline-code { font-family: var(--font-mono); color: var(--accent); }
+.ws-readonly { margin: 0 0 4px; font: 700 18px/1.4 var(--font-mono); color: var(--ink); }
+.ws-btn-secondary { --btn-bg: var(--bg-raised); --btn-fg: var(--accent); --btn-border: var(--accent); --btn-hover: var(--tint-green); margin-top: 4px; }
 .ws-code { font: 700 40px/1.1 var(--font-mono); letter-spacing: 0.06em; margin: 4px 0 16px; color: var(--accent); }
 .ws-details { margin: 16px 0 0; padding: 10px 12px; border: 1px dashed var(--rule-2); border-radius: var(--r-md); }
 .ws-details summary { cursor: pointer; font-weight: 600; }

@@ -535,6 +535,104 @@ func TestIntegrationWorkshopFullJourney(t *testing.T) {
 	mustStatus(t, f.do(http.MethodGet, "/api/admin/workshop/export/passwords.csv", admin, nil), http.StatusNotFound, "unknown export")
 }
 
+// TestIntegrationWorkshopScoringQueueOnlySubmittedQuizzes: the facilitator
+// scoring queue (and the "N to confirm" count) holds answers only from quiz
+// steps that were actually submitted and accepted. Participants who are
+// mid-Day-1 before the quiz, or whose quiz submission was rejected, add
+// nothing; a participant past quiz1 but still mid-Day-1 adds exactly the
+// Day 1 set.
+func TestIntegrationWorkshopScoringQueueOnlySubmittedQuizzes(t *testing.T) {
+	suffix := uuid.NewString()[:8]
+	adminEmail := "ws-q-admin-" + suffix + "@example.invalid"
+	f := newWorkshopFixture(t, true, adminEmail)
+	c := workshop.Load()
+	admin := f.register(adminEmail)
+	early := f.register("ws-q-early-" + suffix + "@example.invalid")
+	reading := f.register("ws-q-reading-" + suffix + "@example.invalid")
+	past := f.register("ws-q-past-" + suffix + "@example.invalid")
+	day7 := f.register("ws-q-day7-" + suffix + "@example.invalid")
+	codes := map[string]string{}
+	for name, tok := range map[string]string{"early": early, "reading": reading, "past": past, "day7": day7} {
+		w := f.do(http.MethodPost, "/api/workshop/join", tok, validJoin("Q1"))
+		mustStatus(t, w, http.StatusCreated, "join "+name)
+		var r map[string]string
+		_ = json.Unmarshal(w.Body.Bytes(), &r)
+		codes[name] = r["code"]
+	}
+
+	// early: only "about" done. reading: on the quiz step with a rejected
+	// (out-of-order) and an empty-bodied submission attempt before it.
+	mustStatus(t, f.step(early, "about", map[string]any{"subject": "Law"}), http.StatusOK, "early about")
+	mustStatus(t, f.step(early, "quiz1", map[string]any{"answers": map[string]any{"q1": map[string]any{"answer": "clay"}}}), http.StatusConflict, "early skips to quiz")
+	mustStatus(t, f.step(reading, "about", map[string]any{"subject": "Law"}), http.StatusOK, "reading about")
+	mustStatus(t, f.step(reading, "draw", map[string]any{"features": "x", "facilitatorWillPhotograph": true}), http.StatusOK, "reading draw")
+	f.state(reading) // opens the reading timer
+	mustStatus(t, f.step(reading, "quiz1", map[string]any{"answers": map[string]any{}}), http.StatusConflict, "quiz before reading is submitted")
+
+	// past: submitted quiz1 but still mid-Day-1 (reflect1 not done).
+	mustStatus(t, f.step(past, "about", map[string]any{"subject": "Law"}), http.StatusOK, "past about")
+	mustStatus(t, f.step(past, "draw", map[string]any{"features": "x", "facilitatorWillPhotograph": true}), http.StatusOK, "past draw")
+	f.state(past)
+	f.advance(time.Minute)
+	mustStatus(t, f.step(past, "read", map[string]any{}), http.StatusOK, "past read")
+	s, _ := f.state(past)
+	day1N := len(s.State.Payload["questions"].([]any))
+	var set []workshop.Question
+	for _, q := range s.State.Payload["questions"].([]any) {
+		qq, _ := c.QuestionByID(q.(map[string]any)["id"].(string))
+		set = append(set, qq)
+	}
+	mustStatus(t, f.step(past, "quiz1", map[string]any{"answers": answersFor(set, false)}), http.StatusOK, "past quiz1")
+	mustStatus(t, f.step(past, "quiz1", map[string]any{"answers": answersFor(set, false)}), http.StatusConflict, "past replays quiz1")
+
+	// day7: finished Day 1, then sits on quiz7 with an invalid submission
+	// (no confidence), which must not queue anything for Day 7.
+	f.completeDay1(day7, false)
+	mustStatus(t, f.do(http.MethodPost, "/api/admin/workshop/unlock", admin, map[string]any{"code": codes["day7"]}), http.StatusOK, "unlock day7")
+	mustStatus(t, f.step(day7, "recall", map[string]any{"text": "tanks"}), http.StatusOK, "recall")
+	mustStatus(t, f.step(day7, "map", map[string]any{"facilitatorWillPhotograph": true}), http.StatusOK, "map")
+	mustStatus(t, f.step(day7, "quiz7", map[string]any{"answers": answersFor(c.QuestionsFor(7, ""), false)}), http.StatusBadRequest, "quiz7 without confidence")
+
+	queued := map[string]map[int]int{}
+	w := f.do(http.MethodGet, "/api/admin/workshop/scoring?pending=1", admin, nil)
+	mustStatus(t, w, http.StatusOK, "scoring queue")
+	var q struct {
+		Answers []workshopAnswerView `json:"answers"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &q)
+	for _, a := range q.Answers {
+		if queued[a.Code] == nil {
+			queued[a.Code] = map[int]int{}
+		}
+		queued[a.Code][a.Day]++
+	}
+	want := map[string]map[int]int{
+		codes["early"]: nil, codes["reading"]: nil,
+		codes["past"]: {1: day1N}, codes["day7"]: {1: day1N},
+	}
+	for name, code := range codes {
+		got, exp := queued[code], want[code]
+		if len(got) != len(exp) || got[1] != exp[1] || got[7] != exp[7] {
+			t.Errorf("%s (%s): queued %v, want %v", name, code, got, exp)
+		}
+	}
+
+	// The overview's "to confirm" count agrees with the queue per participant.
+	w = f.do(http.MethodGet, "/api/admin/workshop/overview", admin, nil)
+	mustStatus(t, w, http.StatusOK, "overview")
+	var ov struct {
+		Rows []WorkshopSummaryRow `json:"rows"`
+	}
+	_ = json.Unmarshal(w.Body.Bytes(), &ov)
+	for _, r := range ov.Rows {
+		for name, code := range codes {
+			if r.Code == code && r.Unconfirmed != want[code][1]+want[code][7] {
+				t.Errorf("%s overview unconfirmed = %d, want %d", name, r.Unconfirmed, want[code][1]+want[code][7])
+			}
+		}
+	}
+}
+
 // TestIntegrationWorkshopKillSwitch: with WORKSHOP_ENABLED off every route is
 // 404 (even for admins and existing participants) and /users/me is unchanged.
 func TestIntegrationWorkshopKillSwitch(t *testing.T) {
