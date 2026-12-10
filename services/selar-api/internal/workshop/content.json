@@ -1,0 +1,303 @@
+{
+  "status": "DRAFT, pending ethics approval. Do not use with participants until the approved wording replaces this file.",
+  "version": "draft-2026-12-11",
+  "studyTitle": "How Students Study: Design Workshop",
+  "teamContact": "DRAFT: team contact to be added after ethics approval",
+  "consentText": [
+    "I am an undergraduate aged 18 or over.",
+    "I have read the information sheet and had a chance to ask questions.",
+    "I understand taking part is voluntary and I can stop at any time without giving a reason.",
+    "I agree to my drawings, written answers and the group discussion notes being used for this research, identified only by my participant code.",
+    "I agree to come to a short follow-up session about one week after the first session."
+  ],
+  "audioConsentText": "I agree to the group discussion being audio-recorded (optional).",
+  "mainStudyScreen": "Have you already signed up for, or been invited to, any other study run by this research team?",
+  "steps": {
+    "day1": [
+      {
+        "id": "about",
+        "title": "About how you study"
+      },
+      {
+        "id": "draw",
+        "title": "Draw your study helper"
+      },
+      {
+        "id": "read",
+        "title": "Short reading"
+      },
+      {
+        "id": "quiz1",
+        "title": "A few quick questions"
+      },
+      {
+        "id": "reflect1",
+        "title": "Last few questions"
+      }
+    ],
+    "day7": [
+      {
+        "id": "recall",
+        "title": "What do you still remember?"
+      },
+      {
+        "id": "map",
+        "title": "Quick memory map"
+      },
+      {
+        "id": "quiz7",
+        "title": "Twelve short questions"
+      },
+      {
+        "id": "week",
+        "title": "Your week"
+      },
+      {
+        "id": "connect",
+        "title": "Putting it together"
+      },
+      {
+        "id": "load",
+        "title": "The page itself"
+      },
+      {
+        "id": "redesign",
+        "title": "Back to your drawing"
+      },
+      {
+        "id": "debrief",
+        "title": "Thank you"
+      }
+    ]
+  },
+  "about": {
+    "subjects": [
+      "Mathematics / statistics",
+      "Computer science / IT",
+      "Sports science / physical education",
+      "Engineering",
+      "Medicine / biology / health",
+      "Management / business",
+      "Arts / humanities / languages",
+      "Law",
+      "Other"
+    ],
+    "materials": [
+      "PDF lecture notes",
+      "Slides",
+      "Textbooks",
+      "My own handwritten notes",
+      "Typed notes (Notion, OneNote, Docs…)",
+      "YouTube / videos",
+      "AI chatbots (ChatGPT, Gemini…)",
+      "Flashcards (Anki, Quizlet, paper)",
+      "Mind maps / concept maps",
+      "Past papers",
+      "Study groups / friends"
+    ],
+    "revisionMethods": [
+      "Re-read my notes",
+      "Highlight / underline",
+      "Write summaries",
+      "Test myself (past papers, flashcards)",
+      "Explain it to someone",
+      "Draw diagrams or maps",
+      "Watch videos again",
+      "Ask an AI chatbot",
+      "Cram the night before"
+    ]
+  },
+  "drawTask": "Imagine it's week 12 of the semester. You've read lots of PDFs and lecture notes for one subject, and a lot of it has already faded. Your exam is in two weeks. Draw the study helper you wish you could open right now. Show us what you'd see while reading something new, and what you'd see when you come back to it weeks later. It can be a phone app, a laptop screen, or even something on paper.",
+  "readingSeconds": 360,
+  "reading": {
+    "title": "Velora",
+    "parts": {
+      "build": {
+        "heading": "Building the rain gardens",
+        "paragraph": "On the small island of Velora, farmers store rain in rain gardens. A rain garden is a shallow tank dug into a hillside. Each tank is lined with crushed blue clay, which stops the water from soaking into the ground. A village has a chain of seven tanks, one above the other. When the top tank is full, water runs down a stone channel into the next one, and the bottom tank feeds the rice fields. Farmers plant kelva trees around every tank. Their roots hold the tank walls in place, and their shade slows evaporation. A full chain gives water for about five months.",
+        "points": [
+          "A rain garden is a shallow tank dug into a hillside.",
+          "Each tank is lined with crushed blue clay, so water does not soak into the ground.",
+          "A village has a chain of seven tanks, one above the other.",
+          "When the top tank is full, water runs down a stone channel to the next one.",
+          "The bottom tank feeds the rice fields.",
+          "Kelva trees are planted around every tank: roots hold the walls, shade slows evaporation.",
+          "A full chain gives water for about five months."
+        ],
+        "figure": "tanks"
+      },
+      "share": {
+        "heading": "Sharing the water",
+        "paragraph": "Every three years, each village chooses a water keeper called the wardan. The wardan decides when each channel is opened. Families take water in turn, following a painted wooden calendar. A family that takes water out of turn must repair a channel for one week. About once in ten years the rains are weak and the tanks are only half full. In this “thin year”, the wardan stops the calendar, and the water goes first to the seed beds, so that rice can be planted the next year. Before the rains each year, the whole village cleans the mud out of the tanks and spreads it on the fields.",
+        "points": [
+          "Every three years, each village chooses a water keeper: the wardan.",
+          "The wardan decides when each channel is opened.",
+          "Families take water in turn, following a painted wooden calendar.",
+          "A family that takes water out of turn must repair a channel for one week.",
+          "About once in ten years the tanks are only half full: a “thin year”.",
+          "In a thin year the calendar stops and water goes first to the seed beds.",
+          "Before the rains, the village cleans mud out of the tanks and spreads it on the fields."
+        ],
+        "figure": "calendar"
+      }
+    },
+    "versions": {
+      "1": {
+        "build": "paragraph",
+        "share": "points"
+      },
+      "2": {
+        "build": "points",
+        "share": "paragraph"
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "set": "A",
+      "part": "build",
+      "text": "What are the tanks lined with?",
+      "key": "Crushed blue clay",
+      "keywords": [
+        "clay"
+      ]
+    },
+    {
+      "id": "q2",
+      "set": "B",
+      "part": "build",
+      "text": "Why is the lining of the tanks important?",
+      "key": "Stops water soaking into the ground",
+      "keywords": [
+        "soak",
+        "ground",
+        "leak",
+        "seep"
+      ]
+    },
+    {
+      "id": "q3",
+      "set": "A",
+      "part": "build",
+      "text": "How many tanks are in one chain?",
+      "key": "Seven",
+      "keywords": [
+        "7",
+        "seven"
+      ]
+    },
+    {
+      "id": "q4",
+      "set": "B",
+      "part": "build",
+      "text": "What does the bottom tank feed?",
+      "key": "The rice fields",
+      "keywords": [
+        "rice",
+        "field",
+        "paddy"
+      ]
+    },
+    {
+      "id": "q5",
+      "set": "A",
+      "part": "build",
+      "text": "Give one reason kelva trees are planted.",
+      "key": "Roots hold tank walls / shade slows evaporation",
+      "keywords": [
+        "root",
+        "wall",
+        "shade",
+        "evapor"
+      ]
+    },
+    {
+      "id": "q6",
+      "set": "B",
+      "part": "build",
+      "text": "How long does a full chain give water?",
+      "key": "About five months",
+      "keywords": [
+        "5",
+        "five"
+      ]
+    },
+    {
+      "id": "q7",
+      "set": "A",
+      "part": "share",
+      "text": "How often is the wardan chosen?",
+      "key": "Every three years",
+      "keywords": [
+        "3",
+        "three"
+      ]
+    },
+    {
+      "id": "q8",
+      "set": "B",
+      "part": "share",
+      "text": "How do families know whose turn it is?",
+      "key": "A painted wooden calendar",
+      "keywords": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "q9",
+      "set": "A",
+      "part": "share",
+      "text": "What happens to a family that takes water out of turn?",
+      "key": "Repairs a channel for one week",
+      "keywords": [
+        "repair",
+        "channel",
+        "week"
+      ]
+    },
+    {
+      "id": "q10",
+      "set": "B",
+      "part": "share",
+      "text": "How often does a “thin year” happen?",
+      "key": "About once in ten years",
+      "keywords": [
+        "10",
+        "ten"
+      ]
+    },
+    {
+      "id": "q11",
+      "set": "A",
+      "part": "share",
+      "text": "In a thin year, where does the water go first?",
+      "key": "The seed beds",
+      "keywords": [
+        "seed"
+      ]
+    },
+    {
+      "id": "q12",
+      "set": "B",
+      "part": "share",
+      "text": "What is done with the mud from the tanks?",
+      "key": "Spread on the fields",
+      "keywords": [
+        "field",
+        "spread",
+        "fertil"
+      ]
+    }
+  ],
+  "connectionQuestions": [
+    {
+      "id": "c1",
+      "text": "Why would the water keeper be worried if someone cut down the kelva trees?"
+    },
+    {
+      "id": "c2",
+      "text": "In a dry year the tanks are only half full. Roughly how long would the water last, and why do the seed beds get it first?"
+    }
+  ]
+}

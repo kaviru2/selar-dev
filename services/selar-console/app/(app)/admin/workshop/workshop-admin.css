@@ -1,0 +1,40 @@
+/* workshop-admin.css — facilitator dashboard for the design workshop. */
+.wsa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.wsa-tabs button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: var(--r-sm); border: 1px solid var(--rule); background: var(--bg-raised); color: var(--ink-2); cursor: pointer; }
+.wsa-tabs button.on { background: var(--tint-green-2); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.wsa-h { font: 600 18px/1.3 var(--font-display); margin: 24px 0 8px; }
+.wsa-unlock, .wsa-board-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 12px 0 16px; padding: 12px 14px;
+  border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--bg-raised); }
+.wsa-unlock label, .wsa-board-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.wsa-unlock input, .wsa-unlock select, .wsa-board-form input, .wsa-board-form select, .adm-table select {
+  font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
+.wsa-grow { flex: 1 1 280px; }
+.wsa-inline { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; margin-bottom: 10px; }
+.wsa-wrap { white-space: normal !important; min-width: 160px; max-width: 320px; }
+.wsa-actions { display: flex; gap: 4px; }
+.wsa-withdrawn td { color: var(--ink-4); text-decoration: line-through; }
+.wsa-withdrawn td:first-child { text-decoration: none; }
+.wsa-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wsa-board li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--bg-raised); }
+.wsa-votes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wsa-votes b { font-variant-numeric: tabular-nums; }
+.wsa-req p { margin: 0 0 4px; font-size: 15px; }
+.wsa-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: var(--r-sm); background: var(--bg-2); }
+.wsa-tag--transience { background: var(--tint-sky); color: var(--text-sky); }
+.wsa-tag--schema { background: var(--tint-green); color: var(--accent); }
+.wsa-tag--cognitive_load { background: var(--tint-amber); color: var(--text-amber); }
+.wsa-exports { list-style: none; padding: 0; display: grid; gap: 8px; }
+.wsa-exports li { display: flex; gap: 12px; align-items: center; }
+.wsa-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.wsa-photos figure { margin: 0; border: 1px solid var(--rule); border-radius: var(--r-md); overflow: hidden; background: var(--bg-raised); }
+.wsa-photos img { display: block; width: 100%; height: 200px; object-fit: contain; background: var(--bg-2); }
+.wsa-photos figcaption { font-size: 12px; padding: 6px 8px; color: var(--ink-3); }
+.wsa-response { border: 1px solid var(--rule); border-radius: var(--r-md); background: var(--bg-raised); padding: 8px 12px; margin-bottom: 6px; }
+.wsa-response summary { cursor: pointer; font-weight: 600; }
+.wsa-response dl { display: grid; gap: 4px; margin: 8px 0 0; font-size: 13px; }
+.wsa-response dl div { display: grid; grid-template-columns: 180px 1fr; gap: 8px; }
+.wsa-response dt { color: var(--ink-3); }
+.wsa-response dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.wsa-table-hint { font-size: 13px; margin: 0 0 6px; }

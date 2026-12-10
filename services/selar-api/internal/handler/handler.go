@@ -52,6 +52,9 @@ type Handler struct {
 	// notifier sends optional email notices (notifications.go); nil = none.
 	notifier        *notify.Notifier
 	notifyRunSecret string
+
+	// workshop configures the design workshop module (workshop.go); nil = off.
+	workshop *WorkshopConfig
 }
 
 // New creates a new Handler with the given store. Upload storage defaults to
@@ -228,6 +231,10 @@ func (h *Handler) GetCurrentUser(w http.ResponseWriter, r *http.Request) {
 	user, err := h.store.GetUserByID(r.Context(), userID)
 	if err != nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "user not found"})
+		return
+	}
+	if h.workshopRestricted(r.Context(), userID) {
+		writeJSON(w, http.StatusOK, currentUserView{User: user, WorkshopRestricted: true})
 		return
 	}
 	writeJSON(w, http.StatusOK, user)

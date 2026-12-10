@@ -104,4 +104,6 @@ export interface SessionUser {
   consented_at?: string | null;
   consent_version?: string | null;
   consent_decided_at?: string | null;
+  /** Set only while the design workshop is enabled and the user is a participant. */
+  workshop_restricted?: boolean;
 }

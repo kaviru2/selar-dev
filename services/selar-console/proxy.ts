@@ -45,6 +45,12 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Public design-workshop join link (/workshop/join?g=G1). The page itself
+  // 404s unless the API has WORKSHOP_ENABLED=true (docs/WORKSHOP.md).
+  if (pathname === "/workshop/join") {
+    return NextResponse.next();
+  }
+
   if (!signedIn) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("from", pathname);

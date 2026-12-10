@@ -39,3 +39,13 @@ export function safeRedirectPath(from: string | null | undefined): string {
   }
   return `${pathname}${url.search}${url.hash}`;
 }
+
+/**
+ * Registration lands on /library, except for the design workshop join link
+ * (from=/workshop...), which must return the student to the consent page.
+ */
+export function workshopRegisterDestination(from: string | null | undefined): string {
+  const safe = safeRedirectPath(from);
+  const path = safe.split(/[?#]/)[0];
+  return path === "/workshop" ? safe : DEFAULT_SIGNED_IN_PATH;
+}

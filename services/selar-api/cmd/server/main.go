@@ -34,6 +34,7 @@ import (
 	"github.com/selar-dev/selar-api/internal/storage"
 	"github.com/selar-dev/selar-api/internal/store"
 	"github.com/selar-dev/selar-api/internal/workertrigger"
+	"github.com/selar-dev/selar-api/internal/workshop"
 )
 
 const developmentJWTSecret = "dev-secret-change-in-production"
@@ -126,6 +127,12 @@ func main() {
 	notifier := buildNotifier(st, linktoken.New(linkTokenSecret(jwtSecret)), getEnv("PUBLIC_CONSOLE_URL", firstOrigin(corsOrigins)))
 	h.SetNotifier(notifier, os.Getenv("WORKER_TRIGGER_SECRET"))
 	log.Printf("email notices: %s; transport: %s", notifier.Mode(), notifier.TransportMode())
+	workshopGap, err := workshop.ParseGapDays(os.Getenv("WORKSHOP_GAP_DAYS"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	h.SetWorkshopConfig(handler.WorkshopConfig{Enabled: allowlist.Flag(os.Getenv("WORKSHOP_ENABLED")), Gap: workshopGap})
+	log.Printf("design workshop enabled: %t", h.WorkshopEnabled())
 
 	// Router
 	r := chi.NewRouter()
@@ -149,6 +156,7 @@ func main() {
 	r.Post("/auth/google", h.GoogleSignIn)
 	// Token-authenticated calendar feed (no session; see handler/calendar.go).
 	r.Get("/calendar/{token}", h.ServeCalendarFeed)
+	h.MountWorkshopPublic(r)
 	// Signed unsubscribe links and the secret-authenticated scheduler hook.
 	h.MountNotificationPublic(r)
 
@@ -244,6 +252,10 @@ func main() {
 
 		// First-party analytics: consent, batched console beacon, delete-my-data
 		h.MountUserAnalytics(r)
+
+		// Design workshop (docs/WORKSHOP.md): 404 unless WORKSHOP_ENABLED=true.
+		// Mounted before /admin so the kill switch answers first.
+		h.MountWorkshop(r)
 
 		// Admin-only (role re-read from the database on every request)
 		r.Route("/admin", func(r chi.Router) {
